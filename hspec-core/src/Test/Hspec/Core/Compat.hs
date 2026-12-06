@@ -170,7 +170,4 @@ unicodeOutputSupported _h = do
   (== Just "UTF-8") . fmap show <$> hGetEncoding _h
 #else
   return True
-
-canonicalizePath :: FilePath -> IO FilePath
-canonicalizePath = return
 #endif
