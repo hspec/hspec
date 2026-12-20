@@ -17,8 +17,10 @@ import           Test.Hspec.Core.Compat
 
 import           Test.QuickCheck (Args(..))
 import qualified Test.QuickCheck as QC
+#if !MIN_VERSION_QuickCheck(2,16,0)
 import qualified Test.QuickCheck.State as QC (numSuccessTests, maxSuccessTests)
 import qualified Test.QuickCheck.Property as QCP
+#endif
 
 import           Test.Hspec.Core.Util
 import           Test.Hspec.Core.QuickCheck.Util
@@ -74,11 +76,16 @@ instance Example (() -> QC.Property) where
 #endif
   evaluateExample p params hook progressCallback = do
     let args = paramsQuickCheckArgs params
-    r <- QC.quickCheckWithResult args {QC.chatty = False} (QCP.callback qcProgressCallback $ aroundProperty hook p)
+    r <- QC.quickCheckWithResult args {QC.chatty = False} (withProgress $ aroundProperty hook p)
     return $ fromQuickCheckResult args r
     where
-      qcProgressCallback = QCP.PostTest QCP.NotCounterexample $
+#if MIN_VERSION_QuickCheck(2,16,0)
+      withProgress = QC.withProgress $
+        \tp -> progressCallback (QC.currentPassed tp, QC.maxTests tp)
+#else
+      withProgress = QCP.callback $ QCP.PostTest QCP.NotCounterexample $
         \st _ -> progressCallback (QC.numSuccessTests st, QC.maxSuccessTests st)
+#endif
 
 fromQuickCheckResult :: QC.Args -> QC.Result -> Result
 fromQuickCheckResult args r = case parseQuickCheckResult r of
