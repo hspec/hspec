@@ -240,12 +240,12 @@ Stack, and from within a GHCi-session.</p>
 
 <h3 id="cabal">Cabal</h3>
 
-<p>If you are using Cabal you can use <code>--test-option</code> to pass command-line options
+<p>If you are using Cabal you can use <code>--test-option</code> or <code>--test-options</code> to pass command-line options
 to Hspec:</p>
 
 <pre><kbd class="shell-input">cabal test --test-show-details=direct --test-option=--format=progress</kbd></pre>
 
-<pre><kbd class="shell-input">cabal test --test-show-details=direct --test-option=--match --test-option="some spec item"</kbd></pre>
+<pre><kbd class="shell-input">cabal test --test-show-details=direct --test-options='--match "some spec item"'</kbd></pre>
 
 <div class="note"><p><strong>Note:</strong> When running Hspec tests via Cabal, it is recommended to always specify <code>--test-show-details=direct</code>.</p>
 </div>
